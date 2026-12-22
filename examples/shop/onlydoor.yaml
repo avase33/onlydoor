@@ -1,0 +1,10 @@
+version: 1
+
+# What must not leak. Match by tag or by address.
+sensitive:
+  - tag: {Data: customer}
+
+# The routes you meant to open. Every other route is a hole.
+doors:
+  - path: [internet, aws_lb.shop, "aws_instance.web*", aws_db_instance.customers]
+    ports: [443]
