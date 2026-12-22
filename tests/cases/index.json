@@ -1,0 +1,198 @@
+{
+  "public_database": {
+    "hole": "internet > aws_db_instance.data",
+    "why": "database has a public address in a public subnet"
+  },
+  "jump_host": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "database trusts the whole network, and one server in it is public"
+  },
+  "public_by_subnet": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "the subnet hands out public addresses, the server never mentions it"
+  },
+  "elastic_ip": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "a separate resource gives the server its public address"
+  },
+  "inside_modules": {
+    "hole": "internet > module.jump.aws_instance.this > module.store.aws_db_instance.data",
+    "why": "every link goes through module inputs and outputs"
+  },
+  "transit_gateway": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "two networks joined by a transit gateway with default settings"
+  },
+  "peering": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "two networks joined by peering with routes both ways"
+  },
+  "wide_port_range": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "port 5432 is hidden inside a range"
+  },
+  "extra_listener": {
+    "hole": "internet > aws_lb.front > aws_instance.web > aws_db_instance.data",
+    "why": "the declared door, but a second port was opened on it"
+  },
+  "role_reads_bucket": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "no network route at all: the server's role can read the bucket"
+  },
+  "public_bucket": {
+    "hole": "internet > aws_s3_bucket.data",
+    "why": "public policy, and the account safety net is switched off"
+  },
+  "autoscaling": {
+    "hole": "internet > aws_autoscaling_group.app > aws_db_instance.data",
+    "why": "the server only exists as a launch template"
+  },
+  "containers": {
+    "hole": "internet > aws_ecs_service.api > aws_db_instance.data",
+    "why": "a container service with a public address"
+  },
+  "deny_comes_too_late": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "a network ACL denies port 22, but a lower rule number already allowed it"
+  },
+  "attacker_picks_source_port": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "replies may only go to port 443, so the attacker connects from port 443"
+  },
+  "shared_group": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "one security group trusts itself, and both machines are in it"
+  },
+  "two_servers_deep": {
+    "hole": "internet > aws_instance.jump > aws_instance.app > aws_db_instance.data",
+    "why": "the database only trusts the app, but the app trusts the jump host"
+  },
+  "for_each": {
+    "hole": "internet > aws_instance.app[\"blue\"] > aws_db_instance.data",
+    "why": "one of two copies is public"
+  },
+  "nested_modules": {
+    "hole": "internet > module.env[\"prod\"].module.jump.aws_instance.this > module.env[\"prod\"].module.store.aws_db_instance.data",
+    "why": "modules inside a module that uses for_each"
+  },
+  "default_route_table": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "the internet route sits in the network's default route table"
+  },
+  "dynamic_rules": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "firewall rules come out of a loop"
+  },
+  "managed_policy": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "a policy written by AWS gives access to every bucket"
+  },
+  "unknown_policy": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "the policy text is unknown until apply, so it must be reported and flagged"
+  },
+  "public_cluster": {
+    "hole": "internet > aws_rds_cluster.data",
+    "why": "the cluster looks private, one member is public"
+  },
+  "conditional_deny": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "the deny only applies to plain http, so the role can still read"
+  },
+  "part_of_a_bucket": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "the role may read one folder of the bucket"
+  },
+  "partial_deny": {
+    "hole": "internet > aws_instance.jump > aws_s3_bucket.data",
+    "why": "only one folder is denied, and the plan does not say which, so it must be reported and flagged"
+  },
+  "built_in_route_table": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "the internet route is added to the table every network is born with"
+  },
+  "linked_to_built_in_table": {
+    "hole": "internet > aws_instance.jump > aws_db_instance.data",
+    "why": "the network's main table was replaced by a closed one, but one subnet is linked back to the open one"
+  },
+  "partly_a_local": {
+    "hole": null,
+    "why": "one group is named directly, the open one comes through a local value: it must be flagged"
+  },
+  "public_acl": {
+    "hole": null,
+    "why": "a public bucket ACL is not modelled: it must be flagged"
+  },
+  "unsupported_data": {
+    "hole": null,
+    "why": "a queue holds customer data and queues are not modelled: it must be flagged"
+  },
+  "through_a_local": {
+    "hole": null,
+    "why": "wired through a local value, which plans do not record: it must be flagged, not called clean"
+  },
+  "safe_open_group_private": {
+    "hole": null,
+    "why": "database open to 0.0.0.0/0, but it has no public address and nothing public is nearby"
+  },
+  "safe_no_internet_route": {
+    "hole": null,
+    "why": "public address and open port, but the subnet has no route to the internet"
+  },
+  "safe_one_way_peering": {
+    "hole": null,
+    "why": "peering exists, but the database's network has no route back"
+  },
+  "safe_isolated_tgw": {
+    "hole": null,
+    "why": "same transit gateway, separate route tables"
+  },
+  "safe_deny_first": {
+    "hole": null,
+    "why": "the deny rule has the lower number"
+  },
+  "safe_no_way_out": {
+    "hole": null,
+    "why": "the jump host's group has no egress block, and Terraform then allows nothing out"
+  },
+  "safe_blocked_bucket": {
+    "hole": null,
+    "why": "public policy, but public access is blocked"
+  },
+  "safe_denied_role": {
+    "hole": null,
+    "why": "the role allows reading and also denies it, and deny wins"
+  },
+  "safe_peering_chain": {
+    "hole": null,
+    "why": "A is peered with B and B with C, but peering does not pass traffic on"
+  },
+  "safe_no_public_address": {
+    "hole": null,
+    "why": "open port in a public subnet, but the server has no public address"
+  },
+  "safe_udp_only": {
+    "hole": null,
+    "why": "right port number, wrong protocol"
+  },
+  "safe_declared_door": {
+    "hole": null,
+    "why": "internet to web to database, exactly as declared"
+  },
+  "safe_tgw_blackhole": {
+    "hole": null,
+    "why": "both sides learn each other's routes, but more specific ones drop the traffic"
+  },
+  "safe_acl_in_parts": {
+    "hole": null,
+    "why": "the network ACL, its rules and its subnet are all separate resources"
+  },
+  "safe_group_not_attached": {
+    "hole": null,
+    "why": "a dangerous group exists, but nothing uses it"
+  },
+  "safe_for_each": {
+    "hole": null,
+    "why": "the public copy is in the subnet without internet, the other copy is private"
+  }
+}

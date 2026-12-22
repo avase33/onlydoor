@@ -1,0 +1,6 @@
+version: 1
+sensitive:
+  - tag: {Data: customer}
+doors:
+  - path: [internet, aws_lb.front, aws_instance.web, aws_db_instance.data]
+    ports: [443]
