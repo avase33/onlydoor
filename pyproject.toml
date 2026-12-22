@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onlydoor"
+version = "0.1.0"
+description = "Find every route from the internet to sensitive data in a Terraform plan, before it is deployed."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Akhil Vase"}]
+dependencies = ["pyyaml>=6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+onlydoor = "onlydoor.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/onlydoor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 220
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["S101", "E501", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
